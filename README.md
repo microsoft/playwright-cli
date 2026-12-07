@@ -110,7 +110,7 @@ Manage your sessions as follows:
 
 ```bash
 playwright-cli list                     # list all sessions
-playwright-cli list --all                # list sessions across all workspaces
+playwright-cli list --all               # list sessions across workspaces and browsers/profiles to attach
 playwright-cli close-all                # close all browsers in this workspace
 playwright-cli kill-all                 # forcefully kill all CLI daemon processes
 ```
@@ -173,6 +173,7 @@ playwright-cli find <text> --filename=f # save matches to a file
 playwright-cli find <text> --max-results=N # limit the number of matches
 playwright-cli eval <func> [ref]        # evaluate javascript expression on page or element
 playwright-cli eval <func> --filename=f # save evaluation result to a file
+playwright-cli eval "document.body.innerText" --format=string --filename=page.txt # save text without JSON quoting
 playwright-cli dialog-accept [prompt]   # accept a dialog
 playwright-cli dialog-dismiss           # dismiss a dialog
 playwright-cli resize <w> <h>           # resize the browser window
@@ -311,6 +312,7 @@ playwright-cli tracing-stop             # stop trace recording
 playwright-cli recording-start          # record user actions in the browser
 playwright-cli recording-stop           # stop recording, print actions as Playwright code
 playwright-cli video-start [filename]   # start video recording
+playwright-cli video-start demo.mp4     # record AV1 video (Chromium only)
 playwright-cli video-start demo.webm --size=1280x720 # set video frame size
 playwright-cli video-start demo.webm --cursor --fps=60 # record with an animated cursor at 60 fps
 playwright-cli video-chapter <title>    # add a chapter marker to the video
@@ -348,6 +350,10 @@ playwright-cli tracing-stop
 1-based numbers from `requests` and accept `--filename` to save their output. Use `pause-at`,
 `resume` and `step-over` after attaching to a test started with `npx playwright test --debug=cli`.
 
+Video file extensions select the format: `.webm` records VP9 in all browsers, and `.mp4`
+records AV1 in Chromium only. Without a filename, Chromium uses `.mp4`; other browsers and
+extension sessions use `.webm`.
+
 ### WebMCP
 
 Some pages register their own tools for agents through the experimental WebMCP API. When available,
@@ -368,12 +374,14 @@ playwright-cli open --browser=chrome    # use specific browser
 playwright-cli open --mobile            # emulate a generic mobile device
 playwright-cli open --device="iPhone 15" # emulate a specific device
 playwright-cli open --idle-timeout=<ms> # shut down after idle time (0 to disable)
-playwright-cli attach --extension=chrome # connect via Playwright Extension
-playwright-cli attach --cdp=chrome      # attach to running Chrome/Edge by channel
+playwright-cli list --all               # discover browsers and profiles available to attach
+playwright-cli attach --cdp="extension://chrome/Default" # connect to a profile via Playwright Extension
+playwright-cli attach --cdp=remote-debugging://chrome # attach to Chrome with remote debugging enabled
 playwright-cli attach --cdp=<url>       # attach via CDP endpoint
+playwright-cli attach --extension=chrome --profile-dir-name="Profile 1" # alternative extension syntax
 playwright-cli attach <name>           # attach to a bound Playwright browser
 playwright-cli attach --endpoint=<url> # attach to a Playwright browser server
-playwright-cli attach --idle-timeout=<ms> --cdp=chrome # detach after idle time
+playwright-cli attach --idle-timeout=<ms> --cdp=remote-debugging://chrome # detach after idle time
 playwright-cli detach                   # detach an attached session, leaves the external browser running
 playwright-cli open --persistent        # use persistent profile
 playwright-cli open --profile=<path>    # use custom profile directory
@@ -394,7 +402,7 @@ user and the tabs it opens. These tabs form a group named after the session. Use
 to choose its color, or `--no-tab-group` to leave the tabs ungrouped:
 
 ```bash
-playwright-cli attach --extension=chrome --session=finance --session-color=blue
+playwright-cli attach --cdp="extension://chrome/Default" --session=finance --session-color=blue
 playwright-cli -s=finance goto https://example.com
 playwright-cli -s=finance detach         # leave the tabs open; the group turns gray
 ```
@@ -406,6 +414,11 @@ Other tabs and the browser remain open:
 ```bash
 playwright-cli -s=finance detach --close-tabs
 ```
+
+Run `list --all` before attaching: it lists installed browsers and their remote-debugging status,
+and browser profiles with their Playwright Extension status. Each entry gives its attach command.
+Use the profile URL from that list; the extension is installed separately in each profile.
+`--cdp=chrome` remains a short form of `--cdp=remote-debugging://chrome`.
 
 ### Snapshots
 
@@ -462,6 +475,10 @@ Commands that don't produce output return nothing.
 playwright-cli --raw eval "performance.timing.toJSON()" | jq '.loadEventEnd - .navigationStart'
 ```
 
+`eval --format=json` serializes the result as JSON, `--format=string` converts it to a string,
+and `--format=default` (the default) uses JSON for JSON-compatible values and JavaScript
+inspection otherwise.
+
 The global `--json` option wraps replies as JSON. `snapshot --json` returns a structured
 snapshot tree; with `--filename`, it returns a file reference instead.
 
@@ -502,7 +519,7 @@ playwright-cli -s=name <cmd>            # run command in named session
 playwright-cli -s=name close            # stop a named browser
 playwright-cli -s=name delete-data      # delete user data for named browser
 playwright-cli list                     # list all sessions
-playwright-cli list --all                # list sessions across all workspaces
+playwright-cli list --all               # list sessions across workspaces and browsers/profiles to attach
 playwright-cli close-all                # close all browsers in this workspace
 playwright-cli kill-all                 # forcefully kill all CLI daemon processes
 ```
@@ -639,6 +656,12 @@ The schema below lists settings used by the CLI. Session names come from `--sess
   tabGroup?: boolean;
 
   /**
+   * With the extension and a token, resume the only free gray tab group whose title
+   * matches the explicit session name; otherwise start with a blank tab. Defaults to false.
+   */
+  resumeSession?: boolean;
+
+  /**
    * Color of the session: blue, red, yellow, green, pink, purple, cyan or orange.
    * With the extension, it is the color of the tab group for controlled tabs.
    * Defaults to the first color that no other client uses.
@@ -650,6 +673,12 @@ The schema below lists settings used by the CLI. Session names come from `--sess
    * Defaults to false.
    */
   background?: boolean;
+
+  /**
+   * With the extension, close the session's tabs on disconnect, including tabs
+   * selected by the user. Defaults to false.
+   */
+  closeTabsOnDisconnect?: boolean;
 
   /**
    * Whether to save the session log into the output directory.
@@ -795,9 +824,10 @@ Boolean variables accept `true`/`1` or `false`/`0`. Set these variables before `
 | `PLAYWRIGHT_MCP_BLOCKED_ORIGINS` semicolon-separated list of origins to block the browser from requesting. Blocklist is evaluated before allowlist. If used without the allowlist, requests not matching the blocklist are still allowed. Important: *does not* serve as a security boundary and *does not* affect redirects. |
 | `PLAYWRIGHT_MCP_BLOCK_SERVICE_WORKERS` block service workers |
 | `PLAYWRIGHT_MCP_BROWSER` browser or channel to use, for example chrome, chromium, firefox, webkit or msedge. |
-| `PLAYWRIGHT_MCP_CDP_ENDPOINT` CDP endpoint to connect to. |
+| `PLAYWRIGHT_MCP_CDP_ENDPOINT` CDP endpoint, `remote-debugging://chrome`, or a profile URL such as `extension://chrome/Default` to connect to. |
 | `PLAYWRIGHT_MCP_CDP_HEADERS` a CDP header to send with the connect request, in "Name: value" format. Use `browser.cdpHeaders` in a config file for multiple headers. |
 | `PLAYWRIGHT_MCP_CDP_TIMEOUT` timeout in milliseconds for connecting to CDP, defaults to 30000ms. Pass 0 to disable. |
+| `PLAYWRIGHT_MCP_CLOSE_TABS_ON_DISCONNECT` with the extension, close the session's tabs on disconnect, including tabs selected by the user. Defaults to false. |
 | `PLAYWRIGHT_MCP_CODEGEN` language to use for code generation: "typescript", "python", "java", "csharp" or "none". Defaults to "typescript", or the language selected by `PW_LANG_NAME`. |
 | `PLAYWRIGHT_MCP_CONFIG` path to the configuration file. |
 | `PLAYWRIGHT_MCP_CONSOLE_LEVEL` level of console messages to return: "error", "warning", "info", "debug". Each level includes the messages of more severe levels. |
@@ -818,10 +848,12 @@ Boolean variables accept `true`/`1` or `false`/`0`. Set these variables before `
 | `PLAYWRIGHT_MCP_SANDBOX` whether to enable the browser sandbox. |
 | `PLAYWRIGHT_MCP_OUTPUT_DIR` directory for automatically named output files. Explicit file names are resolved against the command's working directory and are not affected. |
 | `PLAYWRIGHT_MCP_OUTPUT_MAX_SIZE` threshold for evicting old output files, in bytes. |
+| `PLAYWRIGHT_MCP_PROFILE_DIR_NAME` browser profile directory to connect to with the extension, for example "Profile 1". Defaults to "Default"; a profile in the extension URL takes precedence. |
 | `PLAYWRIGHT_MCP_PROXY_BYPASS` comma-separated domains to bypass proxy, for example ".com,chromium.org,.domain.com" |
 | `PLAYWRIGHT_MCP_PROXY_SERVER` specify proxy server, for example "http://myproxy:3128" or "socks5://myproxy:8080" |
 | `PLAYWRIGHT_MCP_REDACT_URL_PARAMS` comma-separated URL query and fragment parameter names, for example "access_token,code", whose values are replaced with &lt;redacted&gt; in responses. This is a convenience, not a security feature. |
 | `PLAYWRIGHT_MCP_REMOTE_HEADERS` a header to send with the remote endpoint connect request, in "Name: value" format. Use `browser.remoteEndpoint.headers` in a config file for multiple headers. |
+| `PLAYWRIGHT_MCP_RESUME_SESSION` with the extension and a token, resume the only free gray tab group matching the explicit session name; otherwise start with a blank tab. Defaults to false. |
 | `PLAYWRIGHT_MCP_SECRETS_FILE` path to a file containing secrets in the dotenv format |
 | `PLAYWRIGHT_MCP_SESSION_COLOR` color of the extension session's tab group: blue, red, yellow, green, pink, purple, cyan or orange. |
 | `PLAYWRIGHT_MCP_STORAGE_STATE` path to the storage state file for isolated sessions. |
