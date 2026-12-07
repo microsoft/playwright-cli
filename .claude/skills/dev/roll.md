@@ -19,7 +19,12 @@
    - Copies the generated skills from `.claude/skills/playwright-cli/` into `skills/playwright-cli/`.
    - Cleans up the generated `.claude/skills/` directory.
 
-3. **Update README.md** with relevant changes from the updated skill at `skills/playwright-cli/SKILL.md`. Compare the skill file with the README and update any sections that are out of date (commands, flags, default behaviors, examples).
+3. **Update README.md** so that it matches the new version. Check each part against its source:
+   - Commands, their options and the examples: `node playwright-cli.js --help`, the help of each command, and the updated skill in `skills/playwright-cli/`.
+   - "Configuration file schema": the `Config` type in `packages/playwright-core/src/tools/mcp/config.d.ts` of `microsoft/playwright`, at the commit of the new version (`npm view playwright-core@<version> gitHead`).
+   - "Configuration via env": the `PLAYWRIGHT_MCP_*` variables that `configFromEnv` reads in `config.ts` of the same directory, with the descriptions of their options in `program.ts` there.
+
+   Leave out what only the MCP server reads, and run the CLI when the source does not tell. Remove what the new version no longer has, add what is missing, and fix what is wrong. Keep the structure and the wording of the rest.
 
 4. **Verify** the CLI works:
    ```bash
