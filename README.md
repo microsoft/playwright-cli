@@ -316,6 +316,7 @@ playwright-cli video-start demo.webm --cursor --fps=60 # record with an animated
 playwright-cli video-chapter <title>    # add a chapter marker to the video
 playwright-cli video-chapter <title> --description="Details" --duration=2000 # customize chapter card
 playwright-cli video-show-actions       # annotate each action with a callout in the video
+playwright-cli video-show-actions --cursor=none # hide the animated cursor (pointer by default)
 playwright-cli video-show-actions --highlight-style="outline: 2px solid #333" # style the target highlight
 playwright-cli video-show-actions --duration=800 --position=top-right # customize action callouts
 playwright-cli video-show-actions --point-style="width: 20px; height: 20px; background: red" --title-style="font-size: 16px" # style point and title
