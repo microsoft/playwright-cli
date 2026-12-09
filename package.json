@@ -18,12 +18,12 @@
     "test": "playwright test"
   },
   "devDependencies": {
-    "@playwright/test": "1.66.0-alpha-2026-12-06",
+    "@playwright/test": "1.66.0-alpha-2026-12-09",
     "@types/node": "^25.2.1"
   },
   "dependencies": {
-    "playwright": "1.66.0-alpha-2026-12-06",
-    "playwright-core": "1.66.0-alpha-2026-12-06"
+    "playwright": "1.66.0-alpha-2026-12-09",
+    "playwright-core": "1.66.0-alpha-2026-12-09"
   },
   "bin": {
     "playwright-cli": "playwright-cli.js"

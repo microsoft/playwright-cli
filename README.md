@@ -214,6 +214,7 @@ playwright-cli screenshot --filename=f  # save screenshot with specific filename
 playwright-cli screenshot --type=webp  # choose png, jpeg, or webp
 playwright-cli screenshot --full-page  # capture the full scrollable page
 playwright-cli screenshot --hires       # capture at full device pixel ratio
+playwright-cli screenshot --omit-background # capture transparent png or webp (not Firefox)
 playwright-cli pdf                      # save page as pdf
 playwright-cli pdf --filename=page.pdf  # save pdf with specific filename
 ```
@@ -279,22 +280,32 @@ playwright-cli clear-media               # clear CSS media type emulation
 ### Network
 
 ```bash
-playwright-cli route <pattern> [opts]   # mock network requests
+playwright-cli route <pattern> [opts]   # mock, abort or modify network requests
 playwright-cli route "**/api/**" --status=200 --body='{"ok":true}' --content-type=application/json # mock a response
+playwright-cli route "**/api/users" --body-file=users.json # load a response body from a file
+playwright-cli route "**/analytics/**" --abort # abort matching requests
+playwright-cli route "**/api/slow" --abort=timedout # abort with a specific error code
+playwright-cli route "**/api/**" --resource-type=fetch --status=500 # match only fetch requests
+playwright-cli route "https://api.example.com/**" --allow-origin="*" # add CORS headers
+playwright-cli route "https://cdn.example.com/app.js" --upstream=http://localhost:3000/app.js # fetch from another URL
 playwright-cli route "**/*" --header="X-Test: yes" --remove-header=cookie # modify request headers
-playwright-cli route-list               # list active routes
+playwright-cli route-list               # list active routes, hit counts and last errors
 playwright-cli unroute [pattern]        # remove route(s)
 playwright-cli network-state-set offline # simulate offline mode
 playwright-cli network-state-set online # restore network connectivity
 ```
 
+`--abort`, `--body`, `--body-file` and `--upstream` are mutually exclusive.
+With `--body-file`, the content type follows the file extension unless `--content-type` is set.
+`--allow-origin` adds `Access-Control-Allow-Origin` to mocked or real responses.
+
 ### DevTools
 
 ```bash
-playwright-cli console [min-level]      # list console messages
+playwright-cli console [min-level]      # list page and service worker console messages
 playwright-cli console --all            # include messages before the last navigation
 playwright-cli console --clear          # clear the console list
-playwright-cli requests                 # list all network requests since loading the page
+playwright-cli requests                 # list page and service worker requests since loading the page
 playwright-cli requests --static        # include successful static resources
 playwright-cli requests --filter="/api/.*user" # filter request URLs with a regexp
 playwright-cli requests --all           # include requests before the last navigation
@@ -375,6 +386,7 @@ playwright-cli open --mobile            # emulate a generic mobile device
 playwright-cli open --device="iPhone 15" # emulate a specific device
 playwright-cli open --idle-timeout=<ms> # shut down after idle time (0 to disable)
 playwright-cli list --all               # discover browsers and profiles available to attach
+playwright-cli attach --extension=chrome # connect to the default profile via Playwright Extension
 playwright-cli attach --cdp="extension://chrome/Default" # connect to a profile via Playwright Extension
 playwright-cli attach --cdp=remote-debugging://chrome # attach to Chrome with remote debugging enabled
 playwright-cli attach --cdp=<url>       # attach via CDP endpoint
@@ -397,8 +409,9 @@ playwright-cli install-browser [browser] # install a browser
 `install-browser` accepts `--with-deps`, `--dry-run`, `--list`, `--force`, `--only-shell` and
 `--no-shell`; use `playwright-cli install-browser --help` for details.
 
-Before attaching, run `list --all`. It shows browsers' remote-debugging availability,
-and browser profiles with their display names and extension availability.
+Use `attach --extension=chrome` (or `--extension=msedge`) to connect to the default browser
+profile. For a different profile or remote debugging, first run `list --all`. It shows browsers'
+remote-debugging availability, and browser profiles with their display names and extension availability.
 Entries that are ready to attach include their attach commands. Use
 `remote-debugging://<channel>` for the whole browser, or
 `extension://<channel>/<profile directory>` for one profile.
@@ -410,7 +423,7 @@ user and the tabs it opens. These tabs form a group named after the session. Use
 to choose its color, or `--no-tab-group` to leave the tabs ungrouped:
 
 ```bash
-playwright-cli attach --cdp="extension://chrome/Default" --session=finance --session-color=blue
+playwright-cli attach --extension=chrome --session=finance --session-color=blue
 playwright-cli -s=finance goto https://example.com
 playwright-cli -s=finance detach         # leave the tabs open; the group turns gray
 ```
