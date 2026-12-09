@@ -105,6 +105,7 @@ playwright-cli screenshot
 playwright-cli screenshot e5
 playwright-cli screenshot --filename=page.png
 playwright-cli screenshot --hires
+playwright-cli screenshot --omit-background
 playwright-cli pdf --filename=page.pdf
 ```
 
@@ -171,6 +172,11 @@ playwright-cli clear-media
 ```bash
 playwright-cli route "**/*.jpg" --status=404
 playwright-cli route "https://api.example.com/**" --body='{"mock": true}'
+playwright-cli route "**/api/users" --body-file=users.json
+playwright-cli route "**/analytics/**" --abort
+playwright-cli route "**/api/**" --resource-type=fetch --status=500
+playwright-cli route "https://api.example.com/**" --allow-origin="*"
+playwright-cli route "https://cdn.example.com/app.js" --upstream=http://localhost:3000/app.js
 playwright-cli route-list
 playwright-cli unroute "**/*.jpg"
 playwright-cli unroute
@@ -286,17 +292,18 @@ playwright-cli open --persistent
 # Use persistent profile with custom directory
 playwright-cli open --profile=/path/to/profile
 
-# Before you attach, list the browsers and the browser profiles available to attach,
-# to know what you attach to. Each entry gives the command to attach to it.
-playwright-cli list --all
-
-# Connect to a browser profile of the user via Playwright Extension, with the URL from list --all:
-# extension://<channel>/<profile directory>, for example extension://msedge/Default.
+# Connect to the default browser profile of the user via Playwright Extension.
+# Use --extension=msedge for Microsoft Edge.
 # The session name is the title of the tab group; pick a color to tell sessions apart.
-playwright-cli attach --cdp="extension://chrome/Profile 1" --session=finance --session-color=blue
+playwright-cli attach --extension=chrome --session=finance --session-color=blue
 playwright-cli -s=finance goto https://example.com
 # Detach and close the tabs of the session, when the user does not need them
 playwright-cli -s=finance detach --close-tabs
+
+# To connect to a different browser profile, list the browsers and the browser profiles
+# available to attach. Each entry gives the command to attach to it.
+playwright-cli list --all
+playwright-cli attach --cdp="extension://chrome/Profile 1"
 
 # Connect to a running Chrome or Edge with remote debugging enabled
 playwright-cli attach --cdp=remote-debugging://chrome
