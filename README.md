@@ -451,9 +451,25 @@ Commands such as `goto`, `click` and `press` provide a snapshot of the current b
 ### Page
 - Page URL: https://example.com/
 - Page Title: Example Domain
-### Snapshot
+### Snapshot r1
 - [Snapshot](.playwright-cli/page-2026-02-14T19-22-42-679Z.yml)
 ```
+
+Whole-page snapshots have revision names such as `r1`. After an action makes a small change,
+the reply includes a `Snapshot changes since r1` section as well as the new snapshot file:
+
+```diff
+  - main [ref=e2]:
+    - list [ref=e9]:
+-     - listitem [ref=e10]: Draft
++     - listitem [ref=e10]: Published
+```
+
+Lines with `-` are gone, lines with `+` are new, and unchanged ancestors provide context.
+`...` stands for omitted unchanged siblings. `- None` means the page did not change.
+When an action returns a new revision without a changes section, read the full snapshot file.
+Revision names and change sections appear in text replies only; JSON snapshots keep their
+existing structure.
 
 You can also take a snapshot on demand using `playwright-cli snapshot` command. All the options below can be combined as needed.
 
