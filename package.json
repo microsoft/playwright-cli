@@ -1,6 +1,6 @@
 {
   "name": "@playwright/cli",
-  "version": "0.1.25",
+  "version": "0.1.26",
   "description": "Playwright CLI",
   "repository": {
     "type": "git",
