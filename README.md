@@ -647,7 +647,8 @@ The schema below lists settings used by the CLI. Session names come from `--sess
     contextOptions?: playwright.BrowserContextOptions;
 
     /**
-     * Chrome DevTools Protocol endpoint to connect to an existing Chromium-family browser.
+     * Chrome DevTools Protocol (CDP) endpoint to connect to an existing browser.
+     * Works with any browser that supports CDP.
      * Also accepts remote-debugging://chrome or extension://chrome/Default.
      */
     cdpEndpoint?: string;
