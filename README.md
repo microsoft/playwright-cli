@@ -305,10 +305,10 @@ With `--body-file`, the content type follows the file extension unless `--conten
 playwright-cli console [min-level]      # list page and service worker console messages
 playwright-cli console --all            # include messages before the last navigation
 playwright-cli console --clear          # clear the console list
-playwright-cli requests                 # list page and service worker requests since loading the page
+playwright-cli requests                 # list retained page and service worker requests since loading the page
 playwright-cli requests --static        # include successful static resources
 playwright-cli requests --filter="/api/.*user" # filter request URLs with a regexp
-playwright-cli requests --all           # include requests before the last navigation
+playwright-cli requests --all           # include retained requests before the last navigation
 playwright-cli requests --clear         # clear the network list
 playwright-cli request <index>          # show details for a specific request
 playwright-cli request-headers <index>  # show only request headers
@@ -358,8 +358,10 @@ playwright-cli tracing-stop
 ```
 
 `request`, `request-headers`, `request-body`, `response-headers` and `response-body` use the
-1-based numbers from `requests` and accept `--filename` to save their output. Use `pause-at`,
-`resume` and `step-over` after attaching to a test started with `npx playwright test --debug=cli`.
+1-based numbers from `requests` and accept `--filename` to save their output. Each tab retains
+up to 1,000 recent requests, keeping at most 200 earlier requests when navigating.
+`requests --all` includes this retained history, not every request since the session began.
+Use `pause-at`, `resume` and `step-over` after attaching to a test started with `npx playwright test --debug=cli`.
 
 The video filename extension selects the format: `.webm` records VP9 video in all browsers;
 `.mp4` records AV1 video in Chromium, except in extension sessions. Without a filename,
