@@ -143,13 +143,20 @@ test('warns when installed skill is out of date', async ({ npmRegistry }) => {
     exitCode: 0,
   }));
 
-  const skillFile = path.join(test.info().outputPath(), '.claude', 'skills', 'playwright-cli', 'SKILL.md');
+  const skillFile = path.join(test.info().outputPath(), '.agents', 'skills', 'playwright-cli', 'SKILL.md');
   fs.appendFileSync(skillFile, 'x');
 
-  const env = updateCheckEnv(npmRegistry);
-  expect(await runCli(['-s', 'foo', 'list'], env)).toEqual(expect.objectContaining({
-    error: expect.stringContaining('does not match the tool version'),
+  expect(await runCli(['install', '--skills=claude'], { NO_UPDATE_NOTIFIER: '1' })).toEqual(expect.objectContaining({
+    exitCode: 0,
   }));
+  const claudeSkillFile = path.join(test.info().outputPath(), '.claude', 'skills', 'playwright-cli', 'SKILL.md');
+  fs.appendFileSync(claudeSkillFile, 'x');
+
+  const env = updateCheckEnv(npmRegistry);
+  const result = await runCli(['-s', 'foo', 'list'], env);
+  expect(result.error).toContain('does not match the tool version');
+  expect(result.error).toContain('Run `playwright-cli install --skills=agents`');
+  expect(result.error).toContain('Run `playwright-cli install --skills=claude`');
 
   expect(await runCli(['list'], env)).toEqual(expect.objectContaining({
     error: expect.not.stringContaining('does not match the tool version'),
@@ -161,7 +168,7 @@ test('does not warn when installed skill only differs in line endings', async ({
     exitCode: 0,
   }));
 
-  const skillFile = path.join(test.info().outputPath(), '.claude', 'skills', 'playwright-cli', 'SKILL.md');
+  const skillFile = path.join(test.info().outputPath(), '.agents', 'skills', 'playwright-cli', 'SKILL.md');
   fs.writeFileSync(skillFile, fs.readFileSync(skillFile, 'utf8').replace(/\n/g, '\r\n'));
 
   expect(await runCli(['list'], updateCheckEnv(npmRegistry))).toEqual(expect.objectContaining({
@@ -232,7 +239,7 @@ test('update check on install does not warn about the skills being installed', a
     exitCode: 0,
   }));
 
-  const skillFile = path.join(test.info().outputPath(), '.claude', 'skills', 'playwright-cli', 'SKILL.md');
+  const skillFile = path.join(test.info().outputPath(), '.agents', 'skills', 'playwright-cli', 'SKILL.md');
   fs.appendFileSync(skillFile, 'x');
 
   const result = await runCli(['--session', 'list', 'install', '--skills'], updateCheckEnv(npmRegistry));

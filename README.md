@@ -35,12 +35,12 @@ Argument parsing and startup errors exit with code 1 and print an error message.
 Claude Code, GitHub Copilot and others will use the locally installed skills.
 
 ```bash
-playwright-cli install --skills
-playwright-cli install --skills=agents  # install into .agents/skills
+playwright-cli install --skills         # install into .agents/skills
+playwright-cli install --skills=claude  # install into .claude/skills
 playwright-cli install --skills --global # install into the home directory
 ```
 
-`--skills` defaults to `claude`, installing into `.claude/skills`. Use `agents` for other agents.
+`--skills` defaults to `agents`, installing into `.agents/skills`. Use `claude` for Claude Code.
 
 ### Skills-less operation
 

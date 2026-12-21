@@ -27,7 +27,7 @@ function bundledSkillFile() {
 function installedSkillTargets() {
   const cwd = process.cwd();
   return [
-    { dir: path.join(cwd, '.claude', 'skills', 'playwright-cli'), command: 'playwright-cli install --skills' },
+    { dir: path.join(cwd, '.claude', 'skills', 'playwright-cli'), command: 'playwright-cli install --skills=claude' },
     { dir: path.join(cwd, '.agents', 'skills', 'playwright-cli'), command: 'playwright-cli install --skills=agents' },
   ];
 }
