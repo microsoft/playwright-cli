@@ -16,8 +16,8 @@
    ```
    This script:
    - Runs `node playwright-cli.js install --skills` to regenerate skills from the new Playwright version.
-   - Copies the generated skills from `.claude/skills/playwright-cli/` into `skills/playwright-cli/`.
-   - Cleans up the generated `.claude/skills/` directory.
+   - Copies the generated skills from `.agents/skills/playwright-cli/` into `skills/playwright-cli/`.
+   - Cleans up the generated `.agents/skills/playwright-cli/` directory.
 
 3. **Update README.md** so that it matches the new version. Check each part against its source:
    - Commands, their options and the examples: `node playwright-cli.js --help`, the help of each command, and the updated skill in `skills/playwright-cli/`.
