@@ -602,6 +602,17 @@ options take precedence. Relative paths in a config file are resolved against th
 directory; paths from environment variables and command-line options are resolved against the
 current working directory.
 
+After actions such as `click`, Playwright CLI waits 500ms by default for the page to update.
+To shorten this interval, set `timeouts.settle` in `.playwright/cli.config.json`. For example,
+this configuration sets the interval to 350ms.
+
+```json
+{ "timeouts": { "settle": 350 } }
+```
+
+A shorter interval can return a snapshot before a delayed update appears. The CLI may also
+wait for network activity, so this interval does not limit the total command time.
+
 <details>
 <summary>Configuration file schema</summary>
 
