@@ -312,7 +312,7 @@ playwright-cli requests --all           # include retained requests before the l
 playwright-cli requests --clear         # clear the network list
 playwright-cli request <index>          # show details for a specific request
 playwright-cli request-headers <index>  # show only request headers
-playwright-cli request-body <index>     # show only the request body
+playwright-cli request-body <index>     # show request body; binary bodies are saved to a file
 playwright-cli response-headers <index> # show only response headers
 playwright-cli response-body <index>    # show response body; binary bodies are saved to a file
 playwright-cli response-body <index> --filename=f # save the body to a specific file
@@ -748,6 +748,13 @@ The schema below lists settings used by the CLI. Session names come from `--sess
   redactUrlParams?: string[];
 
   /**
+   * Show Cookie, Set-Cookie, Authorization and Proxy-Authorization values in error call logs.
+   * These values are replaced with <redacted> by default. Configured secrets are still redacted.
+   * This is a convenience, not a security feature.
+   */
+  showSensitiveHeaders?: boolean;
+
+  /**
    * The directory for automatically named output files, for example a screenshot
    * taken without an explicit file name. Defaults to .playwright-cli in the directory
    * where the session was opened or attached.
@@ -900,6 +907,7 @@ Boolean variables accept `true`/`1` or `false`/`0`. Set these variables before `
 | `PLAYWRIGHT_MCP_RESUME_SESSION` only with the extension and a token: resume the only free gray tab group whose title matches the session name; otherwise start with a blank tab. Defaults to false. |
 | `PLAYWRIGHT_MCP_SECRETS_FILE` path to a file containing secrets in the dotenv format |
 | `PLAYWRIGHT_MCP_SESSION_COLOR` color of the extension session's tab group: blue, red, yellow, green, pink, purple, cyan or orange. |
+| `PLAYWRIGHT_MCP_SHOW_SENSITIVE_HEADERS` show Cookie, Set-Cookie, Authorization and Proxy-Authorization values in error call logs, which are redacted by default. Configured secrets are still redacted. |
 | `PLAYWRIGHT_MCP_STORAGE_STATE` path to the storage state file for isolated sessions. |
 | `PLAYWRIGHT_MCP_TEST_ID_ATTRIBUTE` specify the attribute to use for test ids, defaults to "data-testid" |
 | `PLAYWRIGHT_MCP_TIMEOUT_ACTION` specify action timeout in milliseconds, defaults to 5000ms |
