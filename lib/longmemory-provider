@@ -1,0 +1,4 @@
+import provider from './longmemory-provider.js';
+
+export const createLongMemoryProvider = provider.createLongMemoryProvider;
+export const LONG_MEMORY_OPTION_KEYS = provider.LONG_MEMORY_OPTION_KEYS;

@@ -3,4 +3,5 @@
 !LICENSE
 !playwright-cli.js
 !skillCheck.js
+!lib/**
 !skills/**

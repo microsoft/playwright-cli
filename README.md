@@ -51,6 +51,34 @@ Test the "add todo" flow on https://demo.playwright.dev/todomvc using playwright
 Check playwright-cli --help for available commands.
 ```
 
+### Optional LongMemory provider
+
+The `longmemory` npm package (Apache-2.0, ESM, Node.js 20 or newer) is an optional dependency.
+The provider adapter loads it lazily with `await import('longmemory')`, so the default CLI path
+does not load it and existing behavior is unchanged. Install it if your package manager omits
+optional dependencies:
+
+```bash
+npm install longmemory
+```
+
+```js
+const { createLongMemoryProvider } = require('@playwright/cli/lib/longmemory-provider.js');
+
+const memory = await createLongMemoryProvider();
+try {
+  await memory.ingest({ user_id: 'alice', text: 'I prefer TypeScript' });
+  const result = await memory.recall({ text: 'What language?', mode: 'strict' });
+  console.log(result);
+} finally {
+  await memory.close();
+}
+```
+
+`createLongMemoryProvider()` uses in-memory storage. For persistent storage, pass `store: 'sqlite'`,
+`db_path`, `tenant_id` and `user_id`. SQLite storage requires the native `better-sqlite3` binding
+shipped with `longmemory`; in-memory storage requires no native build.
+
 ## Demo
 
 ```
