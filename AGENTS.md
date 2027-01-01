@@ -19,7 +19,7 @@ tools that the commands run.
   the CLI are its `tests/mcp/cli-*.spec.ts`, with the `cli` fixture of `tests/mcp/cli-fixtures.ts`,
   and `npm run test-playwright-cli` runs them. Fix here only what this repo owns.
 - **How a fix arrives:** with a roll, after `playwright@next` has the upstream commit. The upstream
-  PR says `Refs <issue url>` for an issue of this repo, and the roll PR here says `Fixes`.
+  PR says `Fixes <issue url>` for an issue of this repo, so its merge closes the issue.
 
 Paths such as `~/code/playwright`
 in this file assume that you check the repos out in `~/code`.
